@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise RideShare - Priority Match Engine</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #f1f5f9; display: none; }
+        .engine-card { border: none; border-radius: 16px; background: white; box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        .ride-card { border: none; border-radius: 12px; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: 0.2s; border-left: 6px solid #0d6efd; }
+        .priority-match { border-left-color: #10b981 !important; background: #f0fdf4 !important; }
+        .badge-priority { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="home.html">🚗 Campus Carpool Optimizer</a>
+            <div class="ms-auto d-flex gap-2">
+                <a href="home.html" class="btn btn-light btn-sm fw-bold px-3">🛒 Hub Home</a>
+                <a href="canteen-preorder.html" class="btn btn-danger btn-sm fw-bold px-3">🍔 Food Queue</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="card p-4 engine-card mb-4 shadow-sm text-center">
+            <h4 class="fw-bold text-dark mb-2"><i class="fa-solid fa-wand-magic-sparkles text-success me-2"></i>Intelligent Route Matcher Matrix</h4>
+            <p class="text-muted small">Enter your target destination below. The system heuristic logic sorts and flags absolute string matches first.</p>
+            <div class="input-group max-w-md mx-auto shadow-sm" style="max-width: 500px; border-radius: 30px; overflow: hidden;">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-route"></i></span>
+                <input type="text" id="routeSearchInput" class="form-control border-start-0 py-2" placeholder="Where do you want to go? (e.g., Delhi, Mathura)" onkeyup="processPriorityRouting()">
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4 engine-card shadow-sm">
+                    <h5 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-paper-plane me-2"></i>Publish New Route Pool</h5>
+                    <form id="rideForm" onsubmit="dispatchPoolRoute(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">From (Origin Terminal)</label>
+                            <input type="text" id="rideFrom" class="form-control" required placeholder="e.g., GLA Main Gate">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">To (Target Terminal)</label>
+                            <input type="text" id="rideTo" class="form-control" required placeholder="e.g., Agra Cantt">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-secondary">Capacity Lock</label>
+                                <input type="number" id="rideSeats" class="form-control" min="1" max="6" required placeholder="Seats">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-bold text-secondary">Time window</label>
+                                <input type="text" id="rideTime" class="form-control" placeholder="e.g., 5:30 PM" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-secondary">Secure WhatsApp Callback</label>
+                            <input type="tel" id="ridePhone" class="form-control" required placeholder="10 Digit Mobile No.">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">Publish Active Nodes</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <h4 class="fw-bold text-secondary mb-4"><i class="fa-solid fa-network-wired me-2"></i>Live Optimized Routing Queues</h4>
+                <div id="ridesContainer" class="d-flex flex-column gap-3">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEtWUu-SJc0d0HjmDcEj_AQlusiboZaIo",
+            authDomain: "smart-campus-marketplace.firebaseapp.com",
+            projectId: "smart-campus-marketplace",
+            storageBucket: "smart-campus-marketplace.firebasestorage.app",
+            messagingSenderId: "638893980913",
+            appId: "1:638893980913:web:15799bea01789d9811bd50"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        let loggedInUser = "";
+        let globalRidesArray = [];
+
+        firebase.auth().onAuthStateChanged(user => {
+            if(user) { loggedInUser = user.email; document.body.style.display = "block"; syncPoolFeed(); }
+            else { window.location.href = "index.html"; }
+        });
+
+        async function dispatchPoolRoute(e) {
+            e.preventDefault();
+            try {
+                await db.collection("carpool").add({
+                    from: document.getElementById('rideFrom').value.trim(),
+                    to: document.getElementById('rideTo').value.trim(),
+                    seats: parseInt(document.getElementById('rideSeats').value),
+                    phone: document.getElementById('ridePhone').value.trim(),
+                    time: document.getElementById('rideTime').value.trim(),
+                    driver: loggedInUser,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("🎉 Active pool configuration successfully mapped!");
+                document.getElementById('rideForm').reset();
+                syncPoolFeed();
+            } catch(err) { alert(err.message); }
+        }
+
+        async function syncPoolFeed() {
+            const snapshot = await db.collection("carpool").orderBy("createdAt", "desc").get();
+            globalRidesArray = [];
+            snapshot.forEach(doc => {
+                let data = doc.data();
+                data.id = doc.id;
+                globalRidesArray.push(data);
+            });
+            processPriorityRouting();
+        }
+
+        // 🚀 ADVANCED MATRIX LOGIC: INTENT MATCHING HEURISTIC FILTER
+        function processPriorityRouting() {
+            const queryToken = document.getElementById('routeSearchInput').value.toLowerCase().trim();
+            const container = document.getElementById('ridesContainer');
+            container.innerHTML = "";
+
+            if(globalRidesArray.length === 0) {
+                container.innerHTML = "<div class='text-center p-4 text-muted bg-white rounded'>Active node matrix empty.</div>";
+                return;
+            }
+
+            // Algorithmic Split: Direct Priority Vector vs Rest of Queue Stack
+            let priorityVector = [];
+            let fallbackVector = [];
+
+            globalRidesArray.forEach(ride => {
+                const targetMatchString = (ride.from + " " + ride.to).toLowerCase();
+                if(queryToken !== "" && targetMatchString.includes(queryToken)) {
+                    priorityVector.push(ride); // Match state tracking
+                } else {
+                    fallbackVector.push(ride); // Default timeline track
+                }
+            });
+
+            // Re-render combined stack rendering priority arrays first
+            let consolidatedOutputStack = queryToken !== "" ? [...priorityVector, ...fallbackVector] : globalRidesArray;
+            renderPipelineBlocks(consolidatedOutputStack, queryToken);
+        }
+
+        function renderPipelineBlocks(ridesList, queryToken) {
+            const container = document.getElementById('ridesContainer');
+            ridesList.forEach(ride => {
+                let currentSeats = parseInt(ride.seats) || 0;
+                const isMatchFlag = queryToken !== "" && (ride.from + " " + ride.to).toLowerCase().includes(queryToken);
+
+                let delBtn = ride.driver === loggedInUser ? 
+                    `<button class="btn btn-sm btn-outline-danger px-3 rounded-pill" onclick="dropRouteNode('${ride.id}')"><i class="fa-solid fa-trash"></i> Cancel</button>` : "";
+
+                let actionBtnHTML = "";
+                if (ride.driver !== loggedInUser) {
+                    if (currentSeats > 0) {
+                        actionBtnHTML = `<button onclick="acquirePoolSeat('${ride.id}', '${ride.phone}', '${ride.from}', '${ride.to}')" class="btn btn-success btn-sm fw-bold px-3 rounded-pill"><i class="fa-brands fa-whatsapp"></i> Join Pool</button>`;
+                    } else {
+                        actionBtnHTML = `<button class="btn btn-secondary btn-sm fw-bold px-3 rounded-pill" disabled>❌ Full</button>`;
+                    }
+                }
+
+                container.innerHTML += `
+                    <div class="card p-3 ride-card bg-white ${isMatchFlag ? 'priority-match' : ''}">
+                        <div class="row align-items-center">
+                            <div class="col-sm-8">
+                                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                    <h5 class="fw-bold mb-0 text-dark" style="text-transform: capitalize;">
+                                        <i class="fa-solid fa-location-dot text-danger me-1"></i>${ride.from} 
+                                        <i class="fa-solid fa-arrow-right text-muted mx-1"></i> 
+                                        <i class="fa-solid fa-location-crosshairs text-success me-1"></i>${ride.to}
+                                    </h5>
+                                    ${isMatchFlag ? '<span class="badge bg-success badge-priority"><i class="fa-solid fa-bolt"></i> Best Match</span>' : ''}
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <span class="badge bg-warning text-dark px-2 py-1" style="font-weight:600;"><i class="fa-regular fa-clock me-1"></i> ${ride.time}</span>
+                                    <span class="badge bg-info text-dark px-2 py-1" style="font-weight:600;"><i class="fa-solid fa-chair me-1"></i> ${currentSeats} Open Slots</span>
+                                </div>
+                                <p class="text-muted mb-0 small"><i class="fa-regular fa-user me-1"></i> Node Driver: <b>${ride.driver}</b></p>
+                            </div>
+                            <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                                ${delBtn} ${actionBtnHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function acquirePoolSeat(id, phone, from, to) {
+            if (confirm("Execute synchronized operational decrement loop for this seat allocation?")) {
+                try {
+                    await db.collection("carpool").doc(id).update({
+                        seats: firebase.firestore.FieldValue.increment(-1)
+                    });
+                    window.open(`https://wa.me/91${phone}?text=Secure-Token-Routing: Booked pool from ${from} to ${to}. Confirm sync.`, '_blank');
+                    syncPoolFeed();
+                } catch(err) { alert(err.message); }
+            }
+        }
+
+        async function dropRouteNode(id) {
+            if(confirm("Purge route allocation block?")) {
+                await db.collection("carpool").doc(id).delete();
+                syncPoolFeed();
+            }
+        }
+    </script>
+</body>
+</html>

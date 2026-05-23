@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub - Home Terminal Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #f8fafc; 
+            font-family: 'Inter', sans-serif;
+            display: none; 
+            padding-top: 20px;
+            overflow-x: hidden;
+        }
+        
+        /* 💎 ULTRA PREMIUM LUXURY MINIMAL NAVBAR */
+        .custom-navbar {
+            background: #0f172a !important;
+            border-radius: 24px;
+            margin: 0 auto;
+            max-width: 1250px;
+            padding: 12px 20px !important;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .navbar-brand {
+            font-weight: 700 !important;
+            font-size: 1.15rem;
+            color: #ffffff !important;
+            letter-spacing: -0.5px;
+            flex-shrink: 0;
+        }
+        .navbar-brand span {
+            color: #38bdf8;
+        }
+
+        .nav-ecosystem {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 5px 10px;
+            flex-grow: 1;
+            margin: 0 15px;
+        }
+        
+        .nav-ecosystem::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-ecosystem .nav-link-item {
+            color: #94a3b8 !important;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 8px 14px !important;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .nav-ecosystem .nav-link-item:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-ecosystem .nav-link-item.active-hub {
+            color: #ffffff !important;
+            background: #3b82f6 !important;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .sos-nav-btn {
+            background: rgba(239, 68, 68, 0.12) !important;
+            color: #f87171 !important;
+            border: 1px solid rgba(239, 68, 68, 0.25) !important;
+            font-weight: 600 !important;
+        }
+        .sos-nav-btn:hover {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+        }
+
+        .right-panel-lineup {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 8px !important;
+            flex-shrink: 0;
+        }
+
+        .user-node-badge {
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            white-space: nowrap;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .btn-sell-premium {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: none;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .btn-sell-premium:hover {
+            background: #f1f5f9 !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-logout-premium {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ef4444; 
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn-logout-premium:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        /* 📊 METRICS RADAR PANEL */
+        .metric-mini-card {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            border-radius: 16px;
+            padding: 12px 18px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.01);
+        }
+
+        /* 🔔 NOTIFICATION TOAST POPUP SYSTEM */
+        .custom-toast-alert {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 14px 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.3);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 991.98px) {
+            .custom-navbar { border-radius: 16px; padding: 10px 12px !important; }
+            .nav-ecosystem { margin: 0 8px; }
+            .user-node-badge { display: none !important; }
+            .btn-sell-premium, .btn-logout-premium { padding: 6px 10px; font-size: 0.75rem; }
+        }
+
+        /* CONTENT WRAPPERS */
+        .product-card { border: none; border-radius: 18px; box-shadow: 0 4px 25px rgba(15, 23, 42, 0.02); transition: all 0.3s ease; overflow: hidden; background: white;}
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px rgba(15, 23, 42, 0.06); }
+        .product-img { height: 195px; object-fit: cover; }
+        .filter-btn-active { background-color: #0f172a !important; color: white !important; border-color: #0f172a !important; }
+        
+        .view-badge { background: rgba(15, 23, 42, 0.75); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; position: absolute; top: 12px; right: 12px; font-weight: 600; backdrop-filter: blur(4px); z-index: 2; }
+        .freshness-badge { background: linear-gradient(45deg, #f97316, #ef4444); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; position: absolute; top: 12px; left: 12px; font-weight: 700; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3); z-index: 2; }
+        .old-badge { background: #64748b; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; position: absolute; top: 12px; left: 12px; font-weight: 600; z-index: 2; opacity: 0.85; }
+
+        .sold-overlay { background: rgba(15, 23, 42, 0.85); color: #f8fafc; font-weight: 700; font-size: 1.1rem; position: absolute; top: 0; left: 0; width: 100%; height: 195px; display: flex; align-items: center; justify-content: center; z-index: 5; backdrop-filter: blur(2px); }
+        .control-panel { background: white; border-radius: 24px; border: none; box-shadow: 0 4px 25px rgba(15, 23, 42, 0.01); }
+        .ticker-wrap { color: #475569; font-weight: 500; font-size: 0.85rem; padding: 12px 0 0 0; }
+        
+        /* SHARE UTILITY INTERACTIVE BUTTON */
+        .btn-card-share {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .btn-card-share:hover {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar custom-navbar py-2">
+        <div class="container-fluid d-flex align-items-center justify-content-between flex-nowrap">
+            <a class="navbar-brand fw-bold" href="home.html">Campus<span>Hub.</span></a>
+            
+            <div class="nav-ecosystem">
+                <a href="home.html" class="nav-link-item active-hub"><i class="fa-solid fa-store"></i> Marketplace</a>
+                <a href="analytics.html" class="nav-link-item" style="color: #60a5fa !important;"><i class="fa-solid fa-chart-pie"></i> Core Analytics</a>
+                <a href="lost-found.html" class="nav-link-item"><i class="fa-solid fa-circle-question"></i> Lost & Found</a>
+                <a href="carpool.html" class="nav-link-item"><i class="fa-solid fa-car"></i> Carpool</a>
+                <a href="skill-barter.html" class="nav-link-item"><i class="fa-solid fa-bolt"></i> Skill Barter</a>
+                <a href="canteen-preorder.html" class="nav-link-item"><i class="fa-solid fa-clock"></i> Cafe Queue</a>
+                <a href="campus-sos.html" class="nav-link-item sos-nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Campus SOS</a>
+            </div>
+            
+            <div class="right-panel-lineup">
+                <span id="userDisplay" class="user-node-badge">👤 loading...</span>
+                <a href="add-product.html" class="btn btn-sell-premium">+ New Asset</a>
+                <button class="btn btn-logout-premium" onclick="executeLogout()">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="ticker-wrap text-center">
+        <div class="container">
+            <p class="mb-0 small text-muted">✨ <b>Ecosystem Broadcast:</b> Base64 binary decoding pipelines & dynamic matrix counters are live.</p>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="card p-4 control-panel shadow-sm mb-5">
+            <h5 class="fw-bold mb-4 text-dark d-flex align-items-center gap-2" style="letter-spacing:-0.3px;">
+                <i class="fa-solid fa-sliders text-primary"></i> Multi-Parameter Combinatorial Query Engine
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-secondary">Text Token Search</label>
+                    <input type="text" id="searchInput" class="form-control py-2 px-3" style="border-radius:12px;" placeholder="Query text..." onkeyup="resolveCompoundMatrix()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-secondary">Structural Category</label>
+                    <select id="categoryFilter" class="form-select py-2" style="border-radius:12px;" onchange="resolveCompoundMatrix()">
+                        <option value="All">All Structural Tiers</option>
+                        <option value="Books">📚 Books & Notes</option>
+                        <option value="Electronics">⚡ Electronics</option>
+                        <option value="Donation">🎁 Free/Donation</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-secondary">Sort Array Order</label>
+                    <select id="sortEngineFilter" class="form-select py-2" style="border-radius:12px;" onchange="resolveCompoundMatrix()">
+                        <option value="default">🆕 Chronological (Newest)</option>
+                        <option value="priceLow">📉 Price: Low to High</option>
+                        <option value="priceHigh">📈 Price: High to Low</option>
+                        <option value="popular">🔥 Popularity (Most Viewed)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label small fw-bold text-secondary">Cost Bound Matrix</label>
+                        <span id="priceRangeDisplay" class="text-primary fw-bold small">Max: ₹5000</span>
+                    </div>
+                    <input type="range" id="priceRangeSlider" class="form-range mt-2" min="0" max="5000" step="50" value="5000" oninput="updateSliderMetrics(this.value)">
+                </div>
+            </div>
+
+            <hr class="my-4" style="opacity: 0.08;">
+            
+            <div class="d-flex gap-2 flex-wrap justify-content-center">
+                <button id="allBtn" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold filter-btn-active" onclick="shiftViewScope('all')">🌐 Complete Shared Matrix</button>
+                <button id="mineBtn" class="btn btn-outline-primary btn-sm rounded-pill px-4 fw-bold" onclick="shiftViewScope('mine')">👤 My Private Ledger Assets</button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="metric-mini-card d-flex align-items-center gap-3">
+                    <div class="bg-primary bg-opacity-10 p-3 text-primary rounded-3"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <div>
+                        <small class="text-muted d-block" style="font-size:0.75rem;">Match Count</small>
+                        <strong id="metricMatchCount" class="text-dark" style="font-size:1.1rem;">0 Nodes</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-mini-card d-flex align-items-center gap-3">
+                    <div class="bg-success bg-opacity-10 p-3 text-success rounded-3"><i class="fa-solid fa-tags"></i></div>
+                    <div>
+                        <small class="text-muted d-block" style="font-size:0.75rem;">Avg Price Pool</small>
+                        <strong id="metricAvgPrice" class="text-dark" style="font-size:1.1rem;">₹0</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-mini-card d-flex align-items-center gap-3">
+                    <div class="bg-warning bg-opacity-10 p-3 text-warning rounded-3"><i class="fa-solid fa-eye"></i></div>
+                    <div>
+                        <small class="text-muted d-block" style="font-size:0.75rem;">Accumulated Views</small>
+                        <strong id="metricTotalViews" class="text-dark" style="font-size:1.1rem;">0 Hits</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="metric-mini-card d-flex align-items-center gap-3">
+                    <div class="bg-danger bg-opacity-10 p-3 text-danger rounded-3"><i class="fa-solid fa-handshake-lock"></i></div>
+                    <div>
+                        <small class="text-muted d-block" style="font-size:0.75rem;">Archived Sold out</small>
+                        <strong id="metricSoldOut" class="text-dark" style="font-size:1.1rem;">0 Units</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="container mb-5">
+        <h4 id="gridTitle" class="fw-bold text-secondary mb-4" style="font-size:1.1rem; letter-spacing:0.5px; text-transform: uppercase;">🛒 Query Output Feed Frame</h4>
+        <div id="loadingSpinner" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="text-muted small mt-2">Reconciling remote database clusters...</p>
+        </div>
+        <div class="row g-4" id="productsContainer"></div>
+    </div>
+
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 24px; border:none; box-shadow:0 25px 60px rgba(15,23,42,0.15);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark" id="modalTitle">Asset Metadata Specs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <img id="modalImg" src="" class="w-100 rounded-4 mb-3" style="max-height: 240px; object-fit: cover;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span id="modalCategory" class="badge bg-secondary px-3 py-2 rounded-pill">Cluster Nodes</span>
+                        <span id="modalViews" class="text-muted small fw-bold align-self-center">👁️ 0 Hits</span>
+                    </div>
+                    <h3 id="modalPrice" class="text-primary fw-bold my-2">Unit Valuation Metrics</h3>
+                    <p id="modalDesc" class="text-secondary mt-2 small">Loading raw documentation block data...</p>
+                    <hr style="opacity: 0.08;">
+                    <small class="text-muted d-block">Security Owner Vector: <b id="modalOwner" class="text-dark"></b></small>
+                </div>
+                <div class="modal-footer border-0 pt-0" id="modalFooterSection"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="copyToast" class="custom-toast-alert">
+        <i class="fa-solid fa-circle-check text-success fs-5"></i>
+        <span>Link copied to campus matrix clipboard!</span>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEtWUu-SJc0d0HjmDcEj_AQlusiboZaIo",
+            authDomain: "smart-campus-marketplace.firebaseapp.com",
+            projectId: "smart-campus-marketplace",
+            storageBucket: "smart-campus-marketplace.firebasestorage.app",
+            messagingSenderId: "638893980913",
+            appId: "1:638893980913:web:15799bea01789d9811bd50"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        let localMasterArrayBuffer = [];
+        let viewScopeState = "all";
+        let sessionUserIdentityEmail = "";
+        let bsModalInstance;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            bsModalInstance = new bootstrap.Modal(document.getElementById('productDetailModal'));
+        });
+
+        firebase.auth().onAuthStateChanged(user => {
+            if(user) {
+                sessionUserIdentityEmail = user.email;
+                document.getElementById('userDisplay').innerText = `👤 ${user.email.split('@')[0]}`;
+                document.body.style.display = "block";
+                pullRemoteClusterData();
+            } else { window.location.href = "index.html"; }
+        });
+
+        async function pullRemoteClusterData() {
+            try {
+                const snap = await db.collection("products").orderBy("createdAt", "desc").get();
+                document.getElementById('loadingSpinner').style.display = "none";
+                localMasterArrayBuffer = [];
+                snap.forEach(doc => {
+                    let obj = doc.data();
+                    obj.id = doc.id;
+                    obj.views = obj.views || 0;
+                    obj.status = obj.status || "Available";
+                    let rawNumericalPrice = parseInt(obj.price.replace(/[^0-9]/g, '')) || 0;
+                    obj.numericPriceValue = rawNumericalPrice;
+                    localMasterArrayBuffer.push(obj);
+                });
+                resolveCompoundMatrix();
+            } catch(e) { console.error(e); }
+        }
+
+        function updateSliderMetrics(val) {
+            document.getElementById('priceRangeDisplay').innerText = `Max: ₹${val}`;
+            resolveCompoundMatrix();
+        }
+
+        function shiftViewScope(scope) {
+            viewScopeState = scope;
+            document.getElementById('allBtn').classList.remove('filter-btn-active');
+            document.getElementById('mineBtn').classList.remove('filter-btn-active');
+            
+            if(scope === 'mine') {
+                document.getElementById('mineBtn').classList.add('filter-btn-active');
+                document.getElementById('gridTitle').innerText = "👤 My Private Ledger Assets";
+            } else {
+                document.getElementById('allBtn').classList.add('filter-btn-active');
+                document.getElementById('gridTitle').innerText = "🛒 Query Output Feed Frame";
+            }
+            resolveCompoundMatrix();
+        }
+
+        function resolveCompoundMatrix() {
+            const txtToken = document.getElementById('searchInput').value.toLowerCase().trim();
+            const chosenCategory = document.getElementById('categoryFilter').value;
+            const priceUpperBoundLimit = parseInt(document.getElementById('priceRangeSlider').value);
+            const sortSelection = document.getElementById('sortEngineFilter').value;
+
+            let processedSubsetMatrix = localMasterArrayBuffer.filter(asset => {
+                const searchMatch = asset.title.toLowerCase().includes(txtToken) || asset.desc.toLowerCase().includes(txtToken);
+                const categoryMatch = (chosenCategory === "All" || asset.category === chosenCategory);
+                const priceMatch = asset.numericPriceValue <= priceUpperBoundLimit;
+                const ownershipMatch = (viewScopeState !== "mine" || asset.ownerEmail === sessionUserIdentityEmail);
+                
+                return searchMatch && categoryMatch && priceMatch && ownershipMatch;
+            });
+
+            if (sortSelection === "priceLow") {
+                processedSubsetMatrix.sort((a, b) => a.numericPriceValue - b.numericPriceValue);
+            } else if (sortSelection === "priceHigh") {
+                processedSubsetMatrix.sort((a, b) => b.numericPriceValue - a.numericPriceValue);
+            } else if (sortSelection === "popular") {
+                processedSubsetMatrix.sort((a, b) => b.views - a.views);
+            }
+
+            let totalMatchedNodes = processedSubsetMatrix.length;
+            let combinedPriceAccumulator = 0;
+            let globalViewsAccumulator = 0;
+            let soldUnitsCounter = 0;
+
+            processedSubsetMatrix.forEach(node => {
+                combinedPriceAccumulator += node.numericPriceValue;
+                globalViewsAccumulator += node.views;
+                if(node.status === "Sold") soldUnitsCounter++;
+            });
+
+            let calculatedAveragePrice = totalMatchedNodes > 0 ? Math.round(combinedPriceAccumulator / totalMatchedNodes) : 0;
+
+            document.getElementById('metricMatchCount').innerText = `${totalMatchedNodes} Assets`;
+            document.getElementById('metricAvgPrice').innerText = `₹${calculatedAveragePrice}`;
+            document.getElementById('metricTotalViews').innerText = `${globalViewsAccumulator} Hits`;
+            document.getElementById('metricSoldOut').innerText = `${soldUnitsCounter} Units`;
+
+            renderGridInterface(processedSubsetMatrix);
+        }
+
+        function renderGridInterface(renderStack) {
+            const box = document.getElementById('productsContainer');
+            box.innerHTML = "";
+
+            if(renderStack.length === 0) {
+                box.innerHTML = "<div class='col-12 text-center py-5 text-muted small'>Matrix matching conditions returned empty records set.</div>";
+                return;
+            }
+
+            renderStack.forEach(item => {
+                let adminOperationsHTML = "";
+                if(item.ownerEmail === sessionUserIdentityEmail) {
+                    let actionStateTransitionBtn = item.status === "Available" ? 
+                        `<button class="btn btn-outline-warning btn-sm border-0 py-0 me-2 fw-bold" onclick="event.stopPropagation(); flipStateToSold('${item.id}')">🤝 Sold</button>` : "";
+                    adminOperationsHTML = `
+                        <div class="d-flex align-items-center">
+                            ${actionStateTransitionBtn}
+                            <button class="btn btn-outline-danger btn-sm border-0 py-0 fw-bold" onclick="event.stopPropagation(); deleteNodeItem('${item.id}')">🗑️ Delete</button>
+                        </div>`;
+                }
+
+                let soldMaskHTML = item.status === "Sold" ? `<div class="sold-overlay"><i class="fa-solid fa-check-double me-2"></i> SOLD OUT</div>` : "";
+
+                let freshnessBadgeHTML = "";
+                if (item.createdAt) {
+                    let createdTime = item.createdAt.toDate ? item.createdAt.toDate() : new Date(item.createdAt);
+                    let hoursDifference = (new Date() - createdTime) / (1000 * 60 * 60);
+                    if (hoursDifference <= 48) {
+                        freshnessBadgeHTML = `<div class="freshness-badge"><i class="fa-solid fa-fire"></i> NEW</div>`;
+                    } else {
+                        freshnessBadgeHTML = `<div class="old-badge">⏳ Stable</div>`;
+                    }
+                }
+
+                box.innerHTML += `
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card h-100 product-card position-relative" onclick="triggerMetadataInspection('${item.id}')" style="cursor:pointer; ${item.status === 'Sold' ? 'opacity:0.65;' : ''}">
+                            ${freshnessBadgeHTML}
+                            <div class="view-badge">👁️ ${item.views} Hits</div>
+                            <div class="position-relative">
+                                ${soldMaskHTML}
+                                <img src="${item.imageUrl}" class="card-img-top product-img w-100">
+                            </div>
+                            <div class="card-body d-flex flex-column p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-secondary small px-2 py-1 rounded-3" style="font-weight:500;">${item.category}</span>
+                                    ${adminOperationsHTML}
+                                </div>
+                                <h5 class="card-title fw-bold text-dark mb-1 text-truncate" style="font-size:1rem; letter-spacing:-0.2px;">${item.title}</h5>
+                                
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h4 class="text-primary fw-bold mb-0" style="font-size:1.2rem;">${item.price}</h4>
+                                    <button class="btn-card-share" title="Share Asset Payload" onclick="event.stopPropagation(); pipeShareClipboardPayload('${item.title}', '${item.price}', '${item.ownerEmail}')">
+                                        <i class="fa-solid fa-share-nodes"></i>
+                                    </button>
+                                </div>
+
+                                <p class="card-text text-muted small flex-grow-1 text-truncate" style="font-size:0.82rem;">${item.desc}</p>
+                                <button class="btn btn-outline-primary btn-sm w-100 fw-bold py-2 mt-2" style="border-radius:10px; font-size:0.8rem;">Inspect Asset</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function pipeShareClipboardPayload(title, price, owner) {
+            const rawConstructString = `👉 *CampusHub Marketplace Alert!* \n📦 Asset Node: ${title}\n💰 Fixed Valuation: ${price}\n👤 Verified Seller: ${owner}\n\nConnect live via your active terminal node platform!`;
+            
+            navigator.clipboard.writeText(rawConstructString).then(() => {
+                const toastNode = document.getElementById('copyToast');
+                toastNode.style.display = 'flex';
+                setTimeout(() => {
+                    toastNode.style.display = 'none';
+                }, 2800);
+            }).catch(err => {
+                console.error('Pipeline write stream blocked', err);
+            });
+        }
+
+        async function triggerMetadataInspection(id) {
+            const target = localMasterArrayBuffer.find(p => p.id === id);
+            if(!target) return;
+
+            document.getElementById('modalTitle').innerText = target.title;
+            document.getElementById('modalImg').src = target.imageUrl;
+            document.getElementById('modalCategory').innerText = target.category;
+            document.getElementById('modalPrice').innerText = target.price;
+            document.getElementById('modalDesc').innerText = target.desc;
+            document.getElementById('modalOwner').innerText = target.ownerEmail;
+
+            const footer = document.getElementById('modalFooterSection');
+            if(target.status === "Sold") {
+                footer.innerHTML = `<button class="btn btn-danger w-100 py-2 rounded-3 fw-bold" disabled>❌ Asset Transferred</button>`;
+            } else {
+                footer.innerHTML = `<a href="https://wa.me/91${target.phone}?text=Secure Matrix Handshake: Node Item Intercept ${target.title}" target="_blank" class="btn btn-success w-100 fw-bold py-2 rounded-3"><i class="fa-brands fa-whatsapp me-2"></i>Handshake Callback</a>`;
+            }
+
+            bsModalInstance.show();
+
+            try {
+                await db.collection("products").doc(id).update({ views: firebase.firestore.FieldValue.increment(1) });
+                target.views += 1;
+                resolveCompoundMatrix();
+            } catch(e) {}
+        }
+
+        async function flipStateToSold(id) {
+            if(confirm("Commit database state transition vector to SOLD?")) {
+                await db.collection("products").doc(id).update({ status: "Sold" });
+                pullRemoteClusterData();
+            }
+        }
+
+        async function deleteNodeItem(id) {
+            if(confirm("Confirm structural record purge operation command?")) {
+                await db.collection("products").doc(id).delete();
+                pullRemoteClusterData();
+            }
+        }
+
+        function executeLogout() {
+            firebase.auth().signOut().then(() => { window.location.href = "index.html"; });
+        }
+    </script>
+</body>
+</html>

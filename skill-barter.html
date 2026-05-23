@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Skill & Study Barter</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #f1f5f9; display: none; }
+        .skill-card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); background: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="home.html">🧠 Campus Skill Barter</a>
+            <div class="ms-auto d-flex gap-2">
+                <a href="home.html" class="btn btn-light btn-sm fw-bold">🛒 Home</a>
+                <a href="canteen-preorder.html" class="btn btn-warning btn-sm fw-bold">🍔 Food Order</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-3 border-0 shadow-sm rounded-3">
+                    <h5 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-graduation-cap"></i> Share Your Skill</h5>
+                    <form id="skillForm" onsubmit="postSkill(event)">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Skill I Can Teach</label>
+                            <input type="text" id="skillTeach" class="form-control form-control-sm" required placeholder="e.g., Python, UI Design, DSA">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Skill I Want In Return</label>
+                            <input type="text" id="skillWant" class="form-control form-control-sm" required placeholder="e.g., Web Development, Statistics">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Brief Description / Availability</label>
+                            <textarea id="skillDesc" class="form-control form-control-sm" rows="3" required placeholder="e.g., Available after 4 PM in Central Library..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">WhatsApp Contact No</label>
+                            <input type="tel" id="skillPhone" class="form-control form-control-sm" required placeholder="10 Digit Number">
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm w-100 fw-bold">Publish Barter Request</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <h4 class="fw-bold text-dark mb-3"><i class="fa-solid fa-network-wired me-2"></i>Active Knowledge Exchanges</h4>
+                <div id="skillsContainer" class="row g-3">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEtWUu-SJc0d0HjmDcEj_AQlusiboZaIo",
+            authDomain: "smart-campus-marketplace.firebaseapp.com",
+            projectId: "smart-campus-marketplace",
+            storageBucket: "smart-campus-marketplace.firebasestorage.app",
+            messagingSenderId: "638893980913",
+            appId: "1:638893980913:web:15799bea01789d9811bd50"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        let loggedInUser = "";
+
+        firebase.auth().onAuthStateChanged(user => {
+            if(user) { loggedInUser = user.email; document.body.style.display = "block"; fetchSkills(); }
+            else { window.location.href = "index.html"; }
+        });
+
+        async function postSkill(e) {
+            e.preventDefault();
+            try {
+                await db.collection("skills").add({
+                    teach: document.getElementById('skillTeach').value,
+                    want: document.getElementById('skillWant').value,
+                    desc: document.getElementById('skillDesc').value,
+                    phone: document.getElementById('skillPhone').value,
+                    user: loggedInUser,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("Skill offer posted!");
+                document.getElementById('skillForm').reset();
+                fetchSkills();
+            } catch(err) { alert(err.message); }
+        }
+
+        async function fetchSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = "";
+            const snapshot = await db.collection("skills").orderBy("createdAt", "desc").get();
+
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                let delBtn = data.user === loggedInUser ? 
+                    `<button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteSkill('${doc.id}')">🗑️</button>` : "";
+                
+                let connectBtn = data.user !== loggedInUser ? 
+                    `<a href="https://wa.me/91${data.phone}?text=Hi, I saw your Skill Barter offer. I want to learn ${data.teach} and can help you with ${data.want}." target="_blank" class="btn btn-outline-primary btn-sm fw-bold w-100 mt-2">💬 Connect to Swap</a>` : "";
+
+                container.innerHTML += `
+                    <div class="col-sm-6">
+                        <div class="card p-3 h-100 skill-card">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-success"><i class="fa-solid fa-chalkboard-user"></i> Gives: ${data.teach}</span>
+                                ${delBtn}
+                            </div>
+                            <span class="badge bg-danger text-start mb-2" style="max-width: fit-content;"><i class="fa-solid fa-graduation-cap"></i> Needs: ${data.want}</span>
+                            <p class="text-secondary small mt-1 flex-grow-1">${data.desc}</p>
+                            <hr class="my-2">
+                            <p class="text-muted mb-0" style="font-size:0.75rem;">Posted By: ${data.user}</p>
+                            ${connectBtn}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function deleteSkill(id) {
+            if(confirm("Remove this skill barter offer?")) {
+                await db.collection("skills").doc(id).delete();
+                fetchSkills();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus SOS & Peer Rescue Grid</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #f8fafc; display: none; }
+        .sos-card { border: none; border-radius: 16px; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border-left: 6px solid #ef4444; }
+        .general-card { border: none; border-radius: 16px; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.02); border-left: 6px solid #3b82f6; }
+        .karma-counter { background: linear-gradient(135deg, #10b981, #059669); color: white; border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-danger" href="home.html"><i class="fa-solid fa-circle-radiation me-2 animate-pulse"></i>Campus SOS Support Matrix</a>
+            <div class="ms-auto">
+                <a href="home.html" class="btn btn-outline-light btn-sm fw-bold px-3">🛒 Super Hub Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card p-3 border-0 shadow-sm karma-counter text-center">
+                    <small class="fw-bold d-block mb-1 text-uppercase">Your Peer Karma Score</small>
+                    <h2 class="fw-bold mb-0" id="karmaDisplay">✨ 150 Points</h2>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="card p-3 border-0 shadow-sm bg-white h-100 d-flex align-items-center justify-content-center">
+                    <p class="mb-0 text-muted text-center small">🚨 <b>Emergency Rule:</b> Use Critical SOS only for authentic requirements (e.g., medical, missing locker access, urgent tool sharing).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card p-4 border-0 shadow-sm bg-white" style="border-radius:16px;">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-bullhorn text-danger me-2"></i>Broadcast Help Token</h5>
+                    <form id="sosForm" onsubmit="broadcastHelpSignal(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Threat/Urgency Level</label>
+                            <select id="sosLevel" class="form-select" required>
+                                <option value="Critical SOS 🚨">Critical SOS 🚨 (Immediate Action)</option>
+                                <option value="General Help ℹ️">General Help ℹ️ (Standard Priority)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">What do you need? (Requirement)</label>
+                            <input type="text" id="sosTitle" class="form-control" required placeholder="e.g., Need Lab Coat for Biotech Exam now">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Location/Room/Block</label>
+                            <input type="text" id="sosLoc" class="form-control" required placeholder="e.g., Block A, Room 302">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-secondary">Contact Number</label>
+                            <input type="tel" id="sosPhone" class="form-control" required placeholder="10 Digit Number">
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold py-2 shadow-sm">🚀 Broadcast Signal</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <h4 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-satellite-dish me-2"></i>Active Peer Network Signals</h4>
+                <div id="sosContainer" class="d-flex flex-column gap-3">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEtWUu-SJc0d0HjmDcEj_AQlusiboZaIo",
+            authDomain: "smart-campus-marketplace.firebaseapp.com",
+            projectId: "smart-campus-marketplace",
+            storageBucket: "smart-campus-marketplace.firebasestorage.app",
+            messagingSenderId: "638893980913",
+            appId: "1:638893980913:web:15799bea01789d9811bd50"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        let loggedInUser = "";
+
+        firebase.auth().onAuthStateChanged(user => {
+            if(user) { 
+                loggedInUser = user.email; 
+                document.body.style.display = "block"; 
+                listenToLiveSignals(); 
+            } else { window.location.href = "index.html"; }
+        });
+
+        async function broadcastHelpSignal(e) {
+            e.preventDefault();
+            try {
+                await db.collection("sos_signals").add({
+                    level: document.getElementById('sosLevel').value,
+                    title: document.getElementById('sosTitle').value.trim(),
+                    location: document.getElementById('sosLoc').value.trim(),
+                    phone: document.getElementById('sosPhone').value.trim(),
+                    user: loggedInUser,
+                    status: "Active Broadcast 📡",
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                document.getElementById('sosForm').reset();
+                alert("Signal broadcasted live to entire peer ecosystem!");
+            } catch(err) { alert(err.message); }
+        }
+
+        function listenToLiveSignals() {
+            db.collection("sos_signals").orderBy("createdAt", "desc").onSnapshot(snapshot => {
+                const container = document.getElementById('sosContainer');
+                container.innerHTML = "";
+
+                if(snapshot.empty) {
+                    container.innerHTML = "<p class='text-muted text-center p-5 bg-white rounded shadow-sm'>No active broadcast alerts across the campus network.</p>";
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const sig = doc.data();
+                    const sigId = doc.id;
+                    const isCritical = sig.level.includes("Critical");
+
+                    let actionBtnHTML = "";
+                    if(sig.user === loggedInUser) {
+                        if(sig.status !== "Resolved ✅") {
+                            actionBtnHTML = `<button class="btn btn-sm btn-success fw-bold px-3" onclick="markSignalResolved('${sigId}')">Mark Resolved (+50 Karma)</button>`;
+                        } else {
+                            actionBtnHTML = `<button class="btn btn-sm btn-outline-secondary" disabled>Resolved</button>`;
+                        }
+                    } else {
+                        if(sig.status !== "Resolved ✅") {
+                            actionBtnHTML = `<a href="https://wa.me/91${sig.phone}?text=Campus-Rescue-Protocol: Coming to help you at ${sig.location} for ${sig.title}" target="_blank" class="btn btn-sm btn-dark fw-bold px-3"><i class="fa-solid fa-handshake-angle me-1"></i> Accept Rescue</a>`;
+                        }
+                    }
+
+                    container.innerHTML += `
+                        <div class="card p-3 ${isCritical ? 'sos-card' : 'general-card'} ${sig.status === 'Resolved ✅' ? 'opacity-50' : ''}">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <span class="badge ${isCritical ? 'bg-danger':'bg-primary'} mb-2">${sig.level}</span>
+                                    <h5 class="fw-bold text-dark mb-1">${sig.title}</h5>
+                                    <p class="mb-1 text-secondary small"><i class="fa-solid fa-map-pin text-danger me-1"></i> Target Node: <b>${sig.location}</b></p>
+                                    <small class="text-muted">Broadcast Node: ${sig.user}</small>
+                                </div>
+                                <div class="text-sm-end">
+                                    <span class="badge bg-light text-dark d-block border mb-2">${sig.status}</span>
+                                    ${actionBtnHTML}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        async function markSignalResolved(id) {
+            try {
+                await db.collection("sos_signals").doc(id).update({ status: "Resolved ✅" });
+                alert("🎉 Signal shutdown confirmed! System points pushed into localized session tokens.");
+            } catch(e) { alert(e.message); }
+        }
+    </script>
+</body>
+</html>
